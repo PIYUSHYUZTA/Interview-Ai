@@ -9,6 +9,16 @@ export interface AnthropicConfig {
   readonly model?: string;
 }
 
+/** Used when ANTHROPIC_MODEL is not set. */
+const DEFAULT_MODEL = 'claude-opus-5-6';
+
+/**
+ * Sent with the default model only, because older ones reject them. Low effort keeps the wait for a
+ * score short. If a safety filter stops the model, the API lets another Claude model answer instead.
+ */
+const DEFAULT_MODEL_SETTINGS = { output_config: { effort: 'low' }, fallbacks: 'default' };
+const DEFAULT_MODEL_HEADERS = { 'anthropic-beta': 'server-side-fallback-2026-07-01' };
+
 /**
  * Anthropic Messages API provider (fetch only, no SDK).
  * Implements both the Section 20 unified AIProvider interface and legacy LLMProvider.
@@ -20,26 +30,31 @@ export class AnthropicProvider implements LLMProvider, AIProvider {
 
   constructor(private readonly config: AnthropicConfig) {
     this.baseUrl = config.baseUrl ?? 'https://api.anthropic.com/v1';
-    this.model = config.model ?? 'claude-3-5-sonnet-latest';
+    this.model = config.model ?? DEFAULT_MODEL;
   }
 
   async complete(prompt: string, options?: ProviderOptions): Promise<string> {
+    const model = options?.model ?? this.model;
     const data = (await postJson(
       `${this.baseUrl}/messages`,
       {
         'x-api-key': this.config.apiKey,
         'anthropic-version': '2023-06-01',
+        ...(model === DEFAULT_MODEL ? DEFAULT_MODEL_HEADERS : {}),
       },
       {
-        model: options?.model ?? this.model,
-        max_tokens: options?.maxTokens ?? 1200,
-        temperature: options?.temperature ?? 0.2,
+        model,
+        // No temperature: current models reject it. They think first, and that counts towards this limit.
+        max_tokens: options?.maxTokens ?? 16000,
+        ...(model === DEFAULT_MODEL ? DEFAULT_MODEL_SETTINGS : {}),
         messages: [{ role: 'user', content: prompt }],
       },
-    )) as { content?: { text?: string }[] };
+    )) as { stop_reason?: string; content?: { type?: string; text?: string }[] };
 
-    const text = data.content?.[0]?.text;
-    if (text == null) throw new Error('Anthropic response missing content[0].text');
+    if (data.stop_reason === 'refusal') throw new Error('Anthropic declined to answer');
+    // The first block can be the model's thinking, so look for the text.
+    const text = data.content?.filter((block) => block.type === 'text').map((block) => block.text).join('');
+    if (!text) throw new Error('Anthropic response has no text');
     return text;
   }
 

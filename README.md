@@ -48,7 +48,9 @@ INTERVIEW_PROVIDER=live
 OPENROUTER_API_KEY=your-key
 ```
 
-With a key set, each question goes to OpenRouter together with your answer. Your résumé stays on your computer. If a question quotes a line of it on the screen, the app cuts that part out before sending.
+A key from OpenAI or Anthropic works too: use `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for it. The app then asks `gpt-6-luna` or `claude-opus-5-6` (you can change the model with `OPENAI_MODEL` or `ANTHROPIC_MODEL`).
+
+With a key set, each question goes to that company together with your answer. Your résumé stays on your computer. If a question quotes a line of it on the screen, the app cuts that part out before sending.
 
 Either way, the model or the rules only rate single answers. The final score comes from the app's own code: technical knowledge and problem solving count 25% each, communication and logical reasoning 15% each, adaptability and delivery 10% each.
 
@@ -101,4 +103,4 @@ Accounts, résumés, answers and reports are files in the `.data` folder of the 
 - If you leave or refresh the page during an interview, you can't continue it.
 - The offline dictation is an old Windows recogniser that needs clear English. If it keeps rejecting your answers, choose "Browser recognition" when you set up the interview.
 - On a Mac or Linux, only the browser's own voice and speech recognition are available. That is untested.
-- The code can also call OpenAI and Anthropic directly, but the model names it uses for them are out of date. Use OpenRouter.
+- Scoring by a language model was tested with a stand-in for each of the three services, not with a real key.

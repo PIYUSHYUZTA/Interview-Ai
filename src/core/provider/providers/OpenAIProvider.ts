@@ -20,7 +20,7 @@ export class OpenAIProvider implements LLMProvider, AIProvider {
 
   constructor(private readonly config: OpenAIConfig) {
     this.baseUrl = config.baseUrl ?? 'https://api.openai.com/v1';
-    this.model = config.model ?? 'gpt-4o';
+    this.model = config.model ?? 'gpt-6-luna';
   }
 
   async complete(prompt: string, options?: ProviderOptions): Promise<string> {
@@ -68,8 +68,8 @@ export class OpenAIProvider implements LLMProvider, AIProvider {
     return {
       model: options?.model ?? this.model,
       messages: [{ role: 'user', content: prompt }],
-      temperature: options?.temperature ?? 0.2,
-      max_tokens: options?.maxTokens ?? 1200,
+      // No temperature: current models reject it while they reason. The reasoning counts towards this limit.
+      max_completion_tokens: options?.maxTokens ?? 16000,
     };
   }
 }
