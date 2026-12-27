@@ -48,7 +48,7 @@ INTERVIEW_PROVIDER=live
 OPENROUTER_API_KEY=your-key
 ```
 
-With a key set, the app sends OpenRouter the full text of your résumé, name and e-mail address included, and then every question with your answer. If you mind that, take your contact details out of the résumé first.
+With a key set, each question goes to OpenRouter together with your answer. Your résumé stays on your computer. If a question quotes a line of it on the screen, the app cuts that part out before sending.
 
 Either way, the model or the rules only rate single answers. The final score comes from the app's own code: technical knowledge and problem solving count 25% each, communication and logical reasoning 15% each, adaptability and delivery 10% each.
 

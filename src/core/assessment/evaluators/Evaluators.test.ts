@@ -43,6 +43,22 @@ describe('ASSESS — narrative evaluation (deterministic provider)', () => {
     expect(strong.criteria.knowledgeDepth).toBeGreaterThan(weak.criteria.knowledgeDepth);
   });
 
+  it('gives the provider the question without the parts that quote the resume', async () => {
+    const sent: string[] = [];
+    class RecordingProvider extends DeterministicProvider {
+      override async completeStructured<T>(...args: Parameters<DeterministicProvider['completeStructured']>): Promise<T | null> {
+        sent.push(args[1]);
+        return super.completeStructured<T>(...args);
+      }
+    }
+    const intro = 'On your resume, you listed experience as Engineer at Tech Corp. ';
+    const detail = '\n\nIf it fits your experience, ground your answer in this resume detail: Payment API.';
+    const q = { ...question({ skillId: 'backend', type: 'conceptual', prompt: `${intro}Explain idempotency.${detail}` }), resumeQuotes: [intro, detail] };
+    await new CompositeEvaluator({ provider: new RecordingProvider(), taxonomy: defaultTaxonomy }).evaluate(q, answer(q.id, 'The same key returns the first result.'));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain('<<<QUESTION>>>Explain idempotency.<<<END_QUESTION>>>');
+  });
+
   it('always returns criteria in the valid 0..10 range', async () => {
     const q = question({ skillId: 'system_design', type: 'system_design' });
     const ev = await evaluator.evaluate(q, answer(q.id, 'Design a URL shortener...'));

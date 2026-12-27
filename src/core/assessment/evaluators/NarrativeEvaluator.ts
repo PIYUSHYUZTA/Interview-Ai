@@ -70,11 +70,13 @@ export class NarrativeEvaluator {
 
   private buildPrompt(question: Question, answer: CandidateAnswer, skillLabel: string): string {
     const answerText = answer.text || answer.code || '';
+    // The provider can be an AI service, so the parts that quote the resume stay out.
+    const questionText = (question.resumeQuotes ?? []).reduce((text, quote) => text.replace(quote, ''), question.prompt);
     return [
       'You are a seasoned interviewer grading an open-response interview answer.',
       '',
       `QUESTION <<<${question.id}>>> (${question.type}, difficulty ${question.difficulty}):`,
-      `<<<QUESTION>>>${question.prompt}<<<END_QUESTION>>>`,
+      `<<<QUESTION>>>${questionText}<<<END_QUESTION>>>`,
       '',
       `SKILL: ${skillLabel}`,
       `DIFFICULTY: ${question.difficulty}`,

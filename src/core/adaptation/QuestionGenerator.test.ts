@@ -220,6 +220,24 @@ Senior Engineer at Tech Corp (2021 - Present)
       expect(result.question.prompt).not.toContain('On your resume');
       expect(result.question.prompt).not.toContain('idempotent POST');
     });
+
+    it('lists every part of a question that quotes the resume', () => {
+      const currentRound = {
+        roundNumber: 2, name: 'Technical Round', type: 'technical' as const, objectives: ['test depth'],
+        topics: ['Node.js'], targetSkills: ['backend'], difficultyRange: { min: 2 as const, max: 4 as const },
+        questionTypes: ['conceptual'] as const, evaluationCriteria: ['technical depth'],
+        candidateSpecificTopics: ['Payment API at Tech Corp (line 12)'], roleSpecificTopics: ['Node.js'],
+        areasRequiringValidation: ['Validate idempotency handling'], questionBudget: 3,
+      };
+      for (const [profile, intro] of [[candidateProfile, 'On your resume'], [{ ...candidateProfile, experience: [] }, 'Based on your resume claim']] as const) {
+        const { question } = new QuestionGenerator().generateDynamic({ candidateProfile: profile, roleRequirements: gapOutput, currentRound, targetSkill: 'backend', currentDifficulty: 3 });
+        expect(question.prompt).toContain(intro);
+        expect(question.prompt).toContain('Payment API at Tech Corp');
+        const rest = (question.resumeQuotes ?? []).reduce((text, quote) => text.replace(quote, ''), question.prompt);
+        expect(rest).not.toMatch(/resume|Tech Corp/i);
+        expect(rest.length).toBeGreaterThan(40);
+      }
+    });
   });
 
   describe('Service 2: Question Generator (Decoupled Service Mandate)', () => {

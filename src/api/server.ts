@@ -961,9 +961,11 @@ export class ApiServer {
 
   private async analyzeResume(resumeText: string, name: string | undefined, res: http.ServerResponse, candidateId: string): Promise<void> {
 
-    const analyzer = new ResumeAnalyzer({ provider: this.provider });
+    // No provider here: the resume is always analyzed on this computer, even when an AI key is set.
 
-    const profileOutput = await analyzer.analyzeAsync(resumeText);
+    const analyzer = new ResumeAnalyzer();
+
+    const profileOutput = analyzer.analyze(resumeText);
 
     const audit = analyzer.audit(resumeText, profileOutput);
 

@@ -166,6 +166,8 @@ export interface Question {
   readonly type: QuestionType;
   readonly difficulty: Difficulty;
   readonly prompt: string;
+  /** Parts of the prompt that quote the resume. They are for the candidate only and never go to an AI service. */
+  readonly resumeQuotes?: readonly string[];
   /** Explicit scoring cues so evaluators share vocabulary with graders. */
   readonly rubricHints: readonly string[];
   /** Seconds to plan/respond (parameterisable by difficulty). */

@@ -1,6 +1,9 @@
 import { DeterministicProvider } from '../core/provider/DeterministicProvider.js';
+import { OpenRouterProvider } from '../core/provider/providers/OpenRouterProvider.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ApiServer } from './server.js';
@@ -89,6 +92,33 @@ describe('service boundaries and database reliability', () => {
     expect(state.questionHistory).toEqual([]); expect(state.skillStates.every((s: any) => s.samples === 0)).toBe(true);
     unavailable = false;
     expect((await post(`/interviews/${created.sessionId}/answer`, answer, cookie)).status).toBe(200);
+  });
+
+  it('keeps the resume on this computer when an AI key is set', async () => {
+    const sent: string[] = [];
+    const score = { criteria: { knowledgeDepth: 6, recallPrecision: 6, reasoning: 6, appliedEvidence: 6, communication: 6 }, rubricCompliance: 0.6, rationale: 'Clear example.' };
+    const vendor = http.createServer((req, res) => {
+      let raw = ''; req.on('data', (part) => { raw += part; });
+      req.on('end', () => { sent.push(raw); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(score) } }] })); });
+    });
+    await new Promise<void>((ready) => vendor.listen(0, '127.0.0.1', ready));
+    try {
+      const provider = new OpenRouterProvider({ apiKey: 'test-key', baseUrl: `http://127.0.0.1:${(vendor.address() as AddressInfo).port}` });
+      const running = await new ApiServer({ dataDirectory: directory, provider }).listen(0);
+      close = running.close; url = `http://127.0.0.1:${running.port}`;
+      const cookie = await register();
+      // A student resume with no jobs: its first question quotes the text around a skill, phone number included.
+      const resumeText = 'Alex Morgan\nReact and Node.js Developer\nalex.morgan@example.com | +91 98765 43210\n\nSKILLS\nPostgreSQL, Redis, Docker, AWS\n\nEDUCATION\nB.Tech Computer Science, 2026\n';
+      const resume = await (await post('/resumes/upload', { resumeText }, cookie)).json() as any;
+      expect(resume.profile.skills.length).toBeGreaterThan(0);
+      expect(sent).toEqual([]);
+      const created = await (await post('/interviews', { resumeId: resume.resumeId, rolePreset: 'backend', interviewType: 'technical', numRounds: 1, questionsPerRound: 1, answerMode: 'text' }, cookie)).json() as any;
+      const { currentQuestion } = await (await post(`/interviews/${created.sessionId}/start`, {}, cookie)).json() as any;
+      expect(currentQuestion.prompt).toContain('98765 43210');
+      expect((await post(`/interviews/${created.sessionId}/answer`, { questionId: currentQuestion.id, text: 'I explain the design using concrete examples.' }, cookie)).status).toBe(200);
+      expect(sent.at(-1)).toContain('I explain the design using concrete examples.');
+      for (const contact of ['Alex Morgan', 'alex.morgan', 'ample.com', '98765 43210']) expect(sent.join()).not.toContain(contact);
+    } finally { vendor.close(); }
   });
 
   it('limits credential attempts without exposing secrets', async () => {

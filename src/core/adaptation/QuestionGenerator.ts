@@ -210,14 +210,16 @@ export class QuestionGenerator {
     this.cursors.set(targetSkill, cursor + 1);
 
     // Personalize prompt
+    let resumeIntro = '';
     let finalPrompt = followUpPrompt ?? base.prompt;
     if (isOpening) {
       // The opening prompt above is already resume and role oriented.
     } else if (!followUpPrompt && experienceMatch) {
-      finalPrompt = `On your resume, you listed experience as ${experienceMatch.role} at ${experienceMatch.company || 'your previous company'}. ${base.prompt}`;
+      resumeIntro = `On your resume, you listed experience as ${experienceMatch.role} at ${experienceMatch.company || 'your previous company'}. `;
     } else if (!followUpPrompt && claimMatch) {
-      finalPrompt = `Based on your resume claim ("${claimMatch.text.slice(0, 80)}..."), ${base.prompt}`;
+      resumeIntro = `Based on your resume claim ("${claimMatch.text.slice(0, 80)}..."), `;
     }
+    finalPrompt = resumeIntro + finalPrompt;
 
     if (currentDifficulty !== base.difficulty && !followUpPrompt && !isOpening) {
       finalPrompt += currentDifficulty > base.difficulty
@@ -232,10 +234,12 @@ export class QuestionGenerator {
       const angle = angles[(questionHistory.length - 1) % angles.length];
       finalPrompt += `\n\nTo explore a different angle, consider ${base.subtopic} during ${angle}.`;
     }
+    const beforeResumeDetail = finalPrompt.length;
     const plannedResumeTopic = planned?.candidateSpecificTopics[0];
     if (!isOpening && !followUpPrompt && plannedResumeTopic) {
       finalPrompt += `\n\nIf it fits your experience, ground your answer in this resume detail: ${plannedResumeTopic}.`;
     }
+    const resumeQuotes = [resumeIntro, finalPrompt.slice(beforeResumeDetail)].filter(Boolean);
 
     const topicName = this.taxonomy.get(targetSkill)?.label ?? targetSkill;
     const subtopicName = base.subtopic;
@@ -263,7 +267,7 @@ export class QuestionGenerator {
       purpose: purposeText,
     };
 
-    const materializedQuestion = this.materializeWithPrompt(base, targetSkill, currentDifficulty, cursor, finalPrompt);
+    const materializedQuestion = { ...this.materializeWithPrompt(base, targetSkill, currentDifficulty, cursor, finalPrompt), resumeQuotes };
 
     return {
       structuredOutput,
