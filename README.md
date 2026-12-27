@@ -10,6 +10,8 @@ Built with TypeScript, Node, React, Three.js, Python, MediaPipe and OpenCV.
 
 You need [Node](https://nodejs.org) 22.13 or newer (tested with 24). Use Windows if you can: the interviewer's voice and the offline dictation run on the speech engine that comes with it.
 
+On Windows, type the commands into Command Prompt, because PowerShell blocks `npm` unless scripts are allowed.
+
 ```bash
 git clone https://github.com/PIYUSHYUZTA/Interview-Ai.git
 cd Interview-Ai
