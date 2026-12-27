@@ -1,98 +1,102 @@
 # Interview AI
 
-> Practice job interviews out loud and find out which skills to work on next.
+A mock interviewer you talk to out loud. Give it your résumé and it asks you questions in a 3D interview room, listens to your answers and ends with a report on what to practise. It runs on your own computer and works without an API key.
 
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![The interview room: a 3D interviewer asks the first question, and the camera is off](docs/readme/room.jpg)
 
-Interview AI is a mock interview app that runs on your own computer. It reads your resume, plans an interview for the role you want, asks each question aloud and listens to your spoken answer. The next question depends on what you just said. At the end you get a report with your strengths, your gaps and a practice plan.
+Built with TypeScript, Node, React, Three.js, Python, MediaPipe and OpenCV.
 
-It works right away in demo mode, with no API key and no paid service.
+## Try it
 
-## Key features
-
-- Reads a PDF or Word resume (up to 5 MB), or pasted text, and suggests a matching role
-- Role presets for backend, frontend, full-stack, and data and ML jobs, with room to paste a real job description
-- Complete, technical or behavioral interviews, with 1 to 4 rounds
-- Questions spoken by a 3D interviewer. They get harder when you answer well and go back to basics when you struggle
-- A final report with skill scores, gaps, a practice plan and which resume claims your answers backed up
-- Accounts that keep your resume, past interviews and progress on your own machine
-- An optional camera check for face, gaze and hand position, switched off by default
-
-## Screenshot
-
-![Interview AI screenshot](docs/screenshot.png)
-
-<!-- Placeholder image: replace docs/screenshot.png with a real screenshot and keep the same file name. -->
-
-## Quick start
-
-**You need:** [Node.js](https://nodejs.org) 22.12 or newer, [Git](https://git-scm.com), Chrome or Edge, and a microphone.
-
-**On Windows,** run these commands in Command Prompt. PowerShell blocks `npm` by default.
-
-1. Get the code and install it. The download is about 230 MB.
-
-   ```bash
-   git clone https://github.com/PIYUSHYUZTA/Interview-Ai.git
-   cd Interview-Ai
-   npm install
-   npm --prefix frontend install
-   ```
-
-2. Start the server and leave it running. Press Ctrl+C when you want to stop it.
-
-   ```bash
-   npm run start:api
-   ```
-
-3. Open a second terminal in the same folder and start the web app:
-
-   ```bash
-   npm run dev:frontend
-   ```
-
-4. Open <http://localhost:5173> in your browser.
-
-## How to use it
-
-1. Click **Start practicing** and create an account. It exists only on your computer.
-2. Upload your resume. To try the app first, choose **Use sample resume**, then **Analyze resume**.
-3. Confirm the suggested role and pick the interview type, difficulty and length. On macOS or Linux, also set **Voice transcription** to **Browser recognition**.
-4. Click **Build my interview plan**, then **Enter interview room**, then **Start voice interview**.
-5. Answer each question out loud. Your report opens when the interview ends.
-
-No microphone nearby? This command plays a complete sample interview in the terminal:
+You need [Node](https://nodejs.org) 22.13 or newer (tested with 24). Use Windows if you can: the interviewer's voice and the offline dictation run on the speech engine that comes with it.
 
 ```bash
-npm run demo
+git clone https://github.com/PIYUSHYUZTA/Interview-Ai.git
+cd Interview-Ai
+npm ci
+npm --prefix frontend ci
+npm run start:api
 ```
 
-## Optional setup
+Leave that running and open a second terminal in the same folder:
 
-**Use an AI model.** Copy `.env.example` to `.env`, set `INTERVIEW_PROVIDER=auto` and add one key: `OPENROUTER_API_KEY`, `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. Then restart the server.
+```bash
+npm run dev:frontend
+```
 
-**Add the camera check (Windows).** Run `npm run setup:vision` once. It needs Python 3.10 to 3.13.
+Open http://localhost:5173 in Edge or Chrome, click "Start practicing" and create an account. It is saved on your computer only. The next page asks for your résumé, and if you don't have one at hand, "Use sample resume" fills one in.
 
-**Run the tests.** Use `npm test`. A few camera tests fail until you run the camera setup above.
+## How an interview goes
 
-## Tech stack
+1. The app reads your résumé (PDF, Word or pasted text) and suggests a role. You choose the level, the type of interview and how many questions you want.
+2. The interviewer asks each question aloud and you answer aloud. Once you stop talking for five seconds, it takes your answer as finished.
+3. Your answer decides the next question. After a weak one you go back to the basics; after a strong one the questions get harder.
+4. The report scores every answer, lists the gaps it found and gives you exercises for them. You can print it, save it as a PDF or download the data.
 
-- **Frontend:** React 19, TypeScript, Vite, Three.js with React Three Fiber, GSAP, Motion
-- **Backend:** Node.js, TypeScript, Zod
-- **Resume reading:** pdf-parse for PDF, Mammoth for Word
-- **Camera check:** Python, MediaPipe, OpenCV
-- **Storage:** local JSON files, with SQLite as an option
-- **Testing:** Vitest
+![Report of a sample interview: 60 out of 100 overall, scores for each skill, and a map with one dot per answer](docs/readme/report.jpg)
 
-## Troubleshooting
+## How answers are scored
 
-- **Port 3000 is already in use:** stop the other program, then run `npm run start:api` again.
-- **Nothing happens when you speak:** allow microphone access for `localhost` in your browser, or set **Voice transcription** to **Browser recognition** when you plan the interview.
+By default, fixed rules do it, and the app shows "Demo mode" at the top. The rules look for expected terms, reasons, examples and numbers. They can't tell a right answer from a wrong one, so treat that score as a rough guide.
 
-## Author
+A language model can judge the answers instead. Get a key from [OpenRouter](https://openrouter.ai), copy `.env.example` to `.env`, set the provider, add your key and restart the API:
 
-Piyush Nawani · [GitHub](https://github.com/PIYUSHYUZTA) · [LinkedIn](https://www.linkedin.com/in/piyush-nawani-b60030249)
+```ini
+INTERVIEW_PROVIDER=live
+OPENROUTER_API_KEY=your-key
+```
+
+With a key set, the app sends OpenRouter the full text of your résumé, name and e-mail address included, and then every question with your answer. If you mind that, take your contact details out of the résumé first.
+
+Either way, the model or the rules only rate single answers. The final score comes from the app's own code: technical knowledge and problem solving count 25% each, communication and logical reasoning 15% each, adaptability and delivery 10% each.
+
+## Camera checks (optional)
+
+These stay off until you set them up and agree to them. The setup needs Windows, about 260 MB of space, and [uv](https://docs.astral.sh/uv/) or Python 3.13:
+
+```bash
+npm run setup:vision
+```
+
+Then tick "Allow sampled Python visual monitoring with my camera" in the interview room before you start. Your browser sends a few still frames per second to the server on your own computer, which checks them and throws them away.
+
+A second face, nobody in view, or a phone can each lead to a warning. So can leaving the tab for more than five seconds, even with the camera off. You get two warnings, and the third incident ends the interview. Looking away, turning your head or holding a hand near your face only adds a note to the report.
+
+The checks are approximate. They can't know why you looked away, and they don't verify who you are.
+
+## How the code is organised
+
+| Folder | What is in it |
+| --- | --- |
+| `frontend/` | The React pages and the Three.js interview room |
+| `src/api/` | The Node server: accounts, uploads, speech, interviews and warnings |
+| `src/core/` | Résumé analysis, question choice, scoring and the report |
+| `proctoring/` | The Python camera checks, built on MediaPipe and OpenCV |
+
+The Python part only reports what it sees. The Node server decides what becomes a warning, and a camera or model failure never counts against you.
+
+[ARCHITECTURE_RELIABILITY.md](ARCHITECTURE_RELIABILITY.md) has a diagram and more on these decisions. [REPORTS.md](REPORTS.md) explains the report, and [proctoring/README.md](proctoring/README.md) the camera checks.
+
+## Tests
+
+```bash
+npm test
+```
+
+There are more than 300. Nine of them need the camera setup above and fail without it. The Python side has its own tests:
+
+```bash
+npm run setup:vision -- -Dev
+npm run test:vision
+```
+
+## Your data
+
+Accounts, résumés, answers and reports are files in the `.data` folder of the project. Passwords are stored as hashes. The app never saves your voice or the camera pictures. If you choose "Browser recognition" for your answers, though, the company behind your browser may process the audio. To start over, stop the API and delete `.data`.
+
+## Known limits
+
+- If you leave or refresh the page during an interview, you can't continue it.
+- The offline dictation is an old Windows recogniser that needs clear English. If it keeps rejecting your answers, choose "Browser recognition" when you set up the interview.
+- On a Mac or Linux, only the browser's own voice and speech recognition are available. That is untested.
+- The code can also call OpenAI and Anthropic directly, but the model names it uses for them are out of date. Use OpenRouter.
