@@ -1,7 +1,7 @@
 # Camera vision service — delivery report (26 October 2026)
 
 Python face, eye, hand and phone analysis for the interview room, the event engine and the three-warning
-policy. Details of each part are in [proctoring/README.md](proctoring/README.md); this page is the summary.
+policy. Details of each part are in [proctoring/README.md](../../proctoring/README.md); this page is the summary.
 
 ## 1. Root cause of the original failure ("face detection is not working")
 

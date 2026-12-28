@@ -120,4 +120,4 @@ New reliability integration tests cover origin rejection, malformed/wrong-format
 ## Results of this milestone
 191 tests across 30 test files passed. Backend build, frontend build and deterministic demo passed. The actual candidate browser journey passed against a separate SQLite database, including two completed interviews, saved-profile reuse, skill/overall chart controls, mobile layout and reopening saved reports after API restart. Existing file-mode integration tests passed. The frontend retains its existing ~506 KB pre-gzip bundle warning.
 
-Follow-up: the frontend bundle warning mentioned in this milestone was subsequently resolved by screen-level code splitting. Current production browser acceptance, device checks and remaining live speech/hardware limits are documented in `ACCEPTANCE.md`.
+Follow-up: the frontend bundle warning mentioned in this milestone was subsequently resolved by screen-level code splitting. Current production browser acceptance, device checks and remaining live speech/hardware limits are documented in `docs/notes/ACCEPTANCE.md`.

@@ -867,7 +867,7 @@ The browser verification script uses the bundled Playwright runtime (override `P
 
 In the room, expand **Monitoring status and diagnostics** and refresh. The owner-authorized `GET /interviews/:id/diagnostics` reports Python connection state, received/analyzed/failed frame counts, timestamps, recent policy events, warning count and terminal state. Python starts on the first consented sample; `not_started` before then is expected. Counters are in memory and reset on API restart; event metadata persists. No raw frames, transcripts or secret tokens appear in this response. Sampling continues through answer evaluation and retries technical failures automatically.
 
-`npx tsx scripts/verify-voice-room.ts` separately exercises native browser TTS start/end, test-device media capture, fullscreen isolation and real API assessment. Its recognition events are injected; it does not verify native spoken transcription or human audibility. See `../VOICE_PROCTORING_REPAIR.md` for current acceptance scope.
+`npx tsx scripts/verify-voice-room.ts` separately exercises native browser TTS start/end, test-device media capture, fullscreen isolation and real API assessment. Its recognition events are injected; it does not verify native spoken transcription or human audibility. See `../docs/notes/VOICE_PROCTORING_REPAIR.md` for current acceptance scope.
 
 
 ## Anonymous tracking repair milestone
