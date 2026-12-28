@@ -111,7 +111,7 @@ and stale speech events with simulated speech APIs. Full checks: 163 tests acros
 
 ## Requested UI libraries
 
-The interface now uses actual source components from Unlumen UI, Magic UI, SmoothUI and Retro UI / NeoBrutalism.
+The interface now uses actual source components from SmoothUI and Retro UI / NeoBrutalism.
 See [UI_LIBRARIES.md](UI_LIBRARIES.md) for the component mapping, upstream links and license details.
 Install with the existing `npm --prefix frontend install` command. No UI API/license key is needed.
 Run `node scripts/verify-ui-libraries.cjs` with the same Playwright environment variables to check

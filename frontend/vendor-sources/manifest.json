@@ -1,10 +1,5 @@
 [
   {
-    "file": "unlumen-switch.json",
-    "url": "https://ui.unlumen.com/r/switch.json",
-    "sha256": "fb5d1ef79ee6f1bfc69954682735a5218e5852d23a23300e0aa24e390d4f88ee"
-  },
-  {
     "file": "magic-blur-fade.json",
     "url": "https://magicui.design/r/blur-fade.json",
     "sha256": "5161e38f05b5898ee42892daa9c133688f528b20817bb4c62ae79f68967a88ba"

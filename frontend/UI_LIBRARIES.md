@@ -6,7 +6,7 @@ This application uses selected, locally installed **source components** from thr
 The current voice room always speaks each question with synchronized lip movement, so the
 "read each question aloud" toggle it powered no longer exists, and nothing rendered it.
 `scripts/verify-ui-libraries.cjs` still contains the old switch steps; they target that
-retired control. The source snapshot and license notes stay in `vendor-sources/` for provenance.
+retired control. Its source snapshot is gone too, because its license doesn't allow passing it on.
 These are real adapted upstream implementations, not CSS imitations or unused package entries.
 
 | Library | Source component | Used in the application | Local adaptations |
@@ -32,10 +32,6 @@ Registry sources were retrieved October 15, 2026. `vendor-sources/manifest.json`
 - Magic UI: MIT, notice in `vendor-sources/magic-LICENSE.txt`.
 - SmoothUI: MIT, notice in `vendor-sources/smooth-LICENSE.txt`.
 - Retro UI / NeoBrutalism: MIT, notice in `vendor-sources/retro-LICENSE.txt`.
-- Unlumen: free component under its [application-use license](https://unlumen-ui-docs.vercel.app/docs/license).
-  Use and modification inside a finished application is permitted. The component must not be extracted,
-  resold or redistributed as a standalone component, registry or UI kit. This project is an interview application.
-  Unlumen retains ownership of its original component. No claim of original authorship is made.
 
 The orb reflects actual idle, listening, speaking, evaluating, error and completed states. It is a state
 visualization, not an audio-level meter. Existing camera capture, speech recognition, speech synthesis,

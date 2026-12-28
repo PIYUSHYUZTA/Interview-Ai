@@ -108,3 +108,15 @@ Accounts, résumés, answers and reports are files in the `.data` folder of the 
 ## Who built what
 
 Piyush Nawani built the first version: the interview logic, the server, the web pages and the camera checks. Aman Singh Lingwal redesigned the interface, built the voice interview room and got the camera checks working.
+
+## License
+
+[MIT](LICENSE). You can use, change and share the code, as long as you keep the license text with it.
+
+Some parts were made by others and keep their own licenses:
+
+| Part | License |
+| --- | --- |
+| The interviewer's head, in `assets/avatar-source/` | [CC0](assets/avatar-source/NOTICE.md) |
+| A few interface components, in `frontend/src/components/vendor/` | MIT, with the texts in [frontend/vendor-sources/](frontend/vendor-sources) |
+| MediaPipe models, in `proctoring/models/` | [Apache 2.0](proctoring/models/LICENSE.txt) |
