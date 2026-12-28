@@ -104,3 +104,7 @@ Accounts, résumés, answers and reports are files in the `.data` folder of the 
 - The offline dictation is an old Windows recogniser that needs clear English. If it keeps rejecting your answers, choose "Browser recognition" when you set up the interview.
 - On a Mac or Linux, only the browser's own voice and speech recognition are available. That is untested.
 - Scoring by a language model was tested with a stand-in for each of the three services, not with a real key.
+
+## Who built what
+
+Piyush Nawani built the first version: the interview logic, the server, the web pages and the camera checks. Aman Singh Lingwal redesigned the interface, built the voice interview room and got the camera checks working.
