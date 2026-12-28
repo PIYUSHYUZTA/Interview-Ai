@@ -109,6 +109,10 @@ Accounts, résumés, answers and reports are files in the `.data` folder of the 
 
 Piyush Nawani built the first version: the interview logic, the server, the web pages and the camera checks. Aman Singh Lingwal redesigned the interface, built the voice interview room and got the camera checks working.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with an [issue](https://github.com/PIYUSHYUZTA/Interview-Ai/issues), or read [how to contribute](https://github.com/PIYUSHYUZTA/.github/blob/main/CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE). You can use, change and share the code, as long as you keep the license text with it.
