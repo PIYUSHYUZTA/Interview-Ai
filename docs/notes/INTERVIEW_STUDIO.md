@@ -332,7 +332,7 @@ python .\scripts\validate-3d-assets.py
 
 ```powershell
 
-npm test -- --maxWorkers=1 --minWorkers=1
+npm test -- --maxWorkers=1
 
 npm run build
 

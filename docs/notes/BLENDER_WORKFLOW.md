@@ -181,7 +181,7 @@ python .\scripts\validate-3d-assets.py
 npm run build:frontend
 npm run build
 npm --prefix frontend run lint
-npm test -- --maxWorkers=1 --minWorkers=1
+npm test -- --maxWorkers=1
 npx tsx .\scripts\verify-cinematic-landing.ts
 $env:VERIFY_VISION = 'false'
 $env:VERIFY_PRODUCTION = 'true'

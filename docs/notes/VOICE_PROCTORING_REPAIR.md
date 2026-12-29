@@ -67,7 +67,7 @@ Open `http://localhost:5173`. Camera/microphone require localhost or HTTPS and e
 ## Verification commands
 
 ```powershell
-npx vitest run --maxWorkers=1 --minWorkers=1
+npx vitest run --maxWorkers=1
 npm run build
 npm run build:frontend
 npm --prefix frontend run lint
@@ -176,7 +176,7 @@ Verification commands:
 ```powershell
 npm run build
 npm run build:frontend
-npx vitest run --maxWorkers=1 --minWorkers=1
+npx vitest run --maxWorkers=1
 $env:VERIFY_PRODUCTION = 'true'
 npx tsx scripts/verify-acceptance.ts
 npx tsx scripts/verify-voice-room.ts

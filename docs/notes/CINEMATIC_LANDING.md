@@ -339,7 +339,7 @@ Entrance motion is brief and section reveals happen once. Scrolling stays native
 Set-Location 'D:\AI Mock Interview Platform'
 npm run build:frontend
 npx tsx scripts/verify-cinematic-landing.ts
-npx vitest run --maxWorkers=1 --minWorkers=1
+npx vitest run --maxWorkers=1
 npm --prefix frontend run lint
 ```
 

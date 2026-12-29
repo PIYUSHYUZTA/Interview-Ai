@@ -89,7 +89,7 @@ described in README.md. Run heavy browser checks sequentially.
 
 ```powershell
 .\.venv-proctoring\Scripts\python.exe -m unittest discover -s proctoring -p 'test_*.py'
-npx vitest run --maxWorkers=1 --minWorkers=1 --reporter=json --outputFile=.browser-verification/proctoring-acceptance-tests.json
+npx vitest run --maxWorkers=1 --reporter=json --outputFile=.browser-verification/proctoring-acceptance-tests.json
 npm run build
 npm run build:frontend
 

@@ -459,7 +459,7 @@ Files: `frontend/src/components/MonitoringStatus.tsx`,
 `src/api/monitoringPresentation.test.ts`, `scripts/verify-proctoring.ts`,
 `scripts/verify-voice-room.ts`, and this README. No dependencies are added.
 
-Tests: `npx vitest run --maxWorkers=1 --minWorkers=1` passes **229 tests**.
+Tests: `npx vitest run --maxWorkers=1` passes **229 tests**.
 Backend/frontend builds and lint pass with existing lint warnings. The browser
 fixture-video test verifies default-off/toggled guides, Active only after real
 Python output, temporary loss, stale-result expiry during a held request, recovery,
@@ -729,7 +729,7 @@ existing warning/termination policy and rejection after restart. It was not a
 physical-webcam accuracy test. Commands:
 
 ```powershell
-npx vitest run --maxWorkers=1 --minWorkers=1
+npx vitest run --maxWorkers=1
 .\.venv-proctoring\Scripts\python.exe -m unittest discover -s proctoring -p 'test_*.py'
 npm run build
 npm run build:frontend
@@ -915,7 +915,7 @@ Enter an interview, consent to sampled Python monitoring, enable the camera and 
 
 ```powershell
 .\.venv-proctoring\Scripts\python.exe -m unittest discover -s proctoring -p 'test_*.py'
-npx vitest run --maxWorkers=1 --minWorkers=1
+npx vitest run --maxWorkers=1
 npm run build
 npm run build:frontend
 npx tsx scripts/verify-proctoring.ts
