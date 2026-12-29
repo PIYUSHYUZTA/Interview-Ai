@@ -74,5 +74,13 @@ describe('responsive', () => {
 
   it('keeps sign-out reachable on phones', () => {
     expect(read(`${SOURCE}/candidate-product.css`)).toContain('.app-shell .topbar .account-signout { display: inline-flex; }');
+    // workspace.css loads later and fixes the bar's height: on phones the bar has to grow with its rows, or sign-out covers the page title.
+    expect(read(`${SOURCE}/workspace.css`)).toMatch(/@media \(max-width: 767px\) \{[^@]*\.app-shell \.main-shell \.topbar \{ height: auto;/);
+  });
+
+  it('keeps the landing as wide as the screen', () => {
+    const landing = read(`${SOURCE}/experience/landing.css`);
+    expect(landing).toMatch(/\.lx main \{[^}]*overflow-x: clip;/);
+    expect(landing).toMatch(/@media \(max-width: 767px\) \{[^@]*\.lx-copy, \.lx-room-copy \{ padding: 20px; margin: -20px;/);
   });
 });

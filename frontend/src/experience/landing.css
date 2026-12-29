@@ -39,7 +39,8 @@ body:has(.lx) { background: var(--paint-ink); }
 .lx-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* ── Chapters ── */
-.lx main { position: relative; z-index: 1; }
+/* A leaving chapter grows to 1.08: clip keeps it from widening the page. Hidden would stop the sticky chapters. */
+.lx main { position: relative; z-index: 1; overflow-x: clip; }
 .lx-chapter { position: relative; }
 .lx-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; padding: 112px clamp(20px, 5vw, 88px) 64px; box-sizing: border-box; }
 .lx-title { margin: 0; font-weight: 300; font-size: clamp(40px, 5.6vw, 88px); line-height: 1; letter-spacing: -.05em; color: var(--paint-ivory); }
@@ -125,7 +126,7 @@ body:has(.lx) { background: var(--paint-ink); }
 }
 @media (max-width: 767px) {
   .lx-sticky { padding: 96px 20px 40px; }
-  .lx-copy { padding: 20px; margin: -20px; background: color-mix(in srgb, var(--paint-ink) 64%, transparent); }
+  .lx-copy, .lx-room-copy { padding: 20px; margin: -20px; background: color-mix(in srgb, var(--paint-ink) 64%, transparent); }
   .lx-scroll { display: none; }
   .lx-nav { padding: 16px; gap: 8px; }
   .lx-nav-end .ds-sound-text { display: none; }
