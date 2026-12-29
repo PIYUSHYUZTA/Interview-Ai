@@ -5,6 +5,7 @@ import { detectTier } from '../experience/quality';
 import { usePrefersReducedMotion } from '../design-system/motion';
 import { Icon } from './icon/Icon';
 import { ArrowRight, CircleCheck, FileText, Target, TriangleAlert, Upload } from './icon/icons';
+import { countOf } from './countOf';
 import { Button, labelFor } from './ui';
 import { CountUp } from './motion/reveal';
 import type { MapAnswer } from './ReportNeuralMap';
@@ -42,7 +43,7 @@ export function ReportAnalytics({ results, onRestart }: { results: InterviewResu
 
   return <section className="rp" aria-labelledby="rp-title">
     <header className="rp-head">
-      <div><p className="rp-eyebrow">Intelligence report</p><h1 id="rp-title">{results.roleTitle}</h1><p>{results.candidateName} · {completed} · {results.evidence.length} answers assessed · {clock(results.details.durationSec)} duration</p>
+      <div><p className="rp-eyebrow">Intelligence report</p><h1 id="rp-title">{results.roleTitle}</h1><p>{results.candidateName} · {completed} · {countOf(results.evidence.length, 'answer')} assessed · {clock(results.details.durationSec)} duration</p>
         <div className="rp-actions"><button type="button" className="rp-action" onClick={printReport}><Icon icon={FileText} />Print or save as PDF</button><button type="button" className="rp-action" onClick={() => downloadReport(results)}><Icon icon={Upload} />Download data</button></div></div>
       <div className="rp-gauges">
         <Gauge value={results.overallScore} max={100} label="Overall" text={results.overallScore.toFixed(0)} />
@@ -56,7 +57,7 @@ export function ReportAnalytics({ results, onRestart }: { results: InterviewResu
         <Metric label="Technical knowledge" value={<CountUp value={results.componentScores.technical} decimals={1} />} unit="/10" bar={results.componentScores.technical / 10} note={`Weighted ${Math.round((results.details.scoringWeights.technical ?? 0) * 100)}% of the overall score`} />
         <Metric label="Communication" value={<CountUp value={results.componentScores.communication} decimals={1} />} unit="/10" bar={results.componentScores.communication / 10} note={`Weighted ${Math.round((results.details.scoringWeights.communication ?? 0) * 100)}% of the overall score`} />
         <Metric label="Problem-solving" value={<CountUp value={results.componentScores.problemSolving} decimals={1} />} unit="/10" bar={results.componentScores.problemSolving / 10} note={`Weighted ${Math.round((results.details.scoringWeights.problemSolving ?? 0) * 100)}% of the overall score`} />
-        <Metric label="Answer quality" value={answerQuality === null ? '—' : <CountUp value={answerQuality} decimals={1} />} unit="/10" bar={(answerQuality ?? 0) / 10} note={`Mean score of your ${results.evidence.length} evaluated answers`} accent />
+        <Metric label="Answer quality" value={answerQuality === null ? '—' : <CountUp value={answerQuality} decimals={1} />} unit="/10" bar={(answerQuality ?? 0) / 10} note={`Mean score of your ${countOf(results.evidence.length, 'evaluated answer')}`} accent />
       </div>
 
       <div className="rp-panel rp-map">
@@ -96,8 +97,8 @@ export function ReportAnalytics({ results, onRestart }: { results: InterviewResu
       <div className="rp-panel rp-split">
         <h2 className="rp-panel-title">Strengths and gaps</h2>
         <div className="rp-split-body">
-          <div className="rp-donut rp-donut-sm" style={{ background: conic([met, short || (met ? 0 : 1)], ['var(--paint-teal)', 'var(--paint-amber)']) }} role="img" aria-label={`${met} answers met the bar, ${short} fell short`}><span>{met}<small>met</small></span></div>
-          <ul className="rp-split-list"><li><Icon icon={CircleCheck} /> {results.details.strengths.length} strengths</li><li data-tone="gap"><Icon icon={TriangleAlert} /> {results.gaps.length} role gaps</li>{results.integrityReview && <li><Icon icon={Target} /> {results.integrityReview.totalWarnings ?? results.integrityReview.tabWarnings + results.integrityReview.cameraWarnings} integrity warnings</li>}</ul>
+          <div className="rp-donut rp-donut-sm" style={{ background: conic([met, short || (met ? 0 : 1)], ['var(--paint-teal)', 'var(--paint-amber)']) }} role="img" aria-label={`${countOf(met, 'answer')} met the bar, ${short} fell short`}><span>{met}<small>met</small></span></div>
+          <ul className="rp-split-list"><li><Icon icon={CircleCheck} /> {countOf(results.details.strengths.length, 'strength')}</li><li data-tone="gap"><Icon icon={TriangleAlert} /> {countOf(results.gaps.length, 'role gap')}</li>{results.integrityReview && <li><Icon icon={Target} /> {countOf(results.integrityReview.totalWarnings ?? results.integrityReview.tabWarnings + results.integrityReview.cameraWarnings, 'integrity warning')}</li>}</ul>
         </div>
       </div>
       <div className="rp-panel rp-next">

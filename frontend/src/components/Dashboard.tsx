@@ -6,6 +6,7 @@ import type { CandidateProgress, SessionSummary, InterviewResultsResponse } from
 import { Icon } from './icon/Icon';
 import type { LucideIcon } from './icon/icons';
 import { ArrowRight, ChartColumn, CircleCheck, Clock, FileText, Mic, Sparkles, Target, TrendingDown, TrendingUp, TriangleAlert } from './icon/icons';
+import { countOf } from './countOf';
 import { Button, EmptyState, Status, labelFor } from './ui';
 import { Skeleton, SkeletonScreen } from './motion/feedback';
 import { CountUp, RevealGroup, revealItem } from './motion/reveal';
@@ -74,7 +75,7 @@ export function Dashboard({ onStartNewInterview, onViewInterviewResults }: Props
 
     <RevealGroup className="ws-kpis">
       <KpiTile index={0} label="Completed interviews" icon={CircleCheck} badge={thisWeek ? `+${thisWeek} this week` : undefined}
-        value={<><CountUp value={completed.length} /><small>of {history.length}</small></>} note={`${history.length - completed.length} unfinished · ${completed.reduce((n, s) => n + s.answered, 0)} answers assessed`}
+        value={<><CountUp value={completed.length} /><small>of {history.length}</small></>} note={`${history.length - completed.length} unfinished · ${countOf(completed.reduce((n, s) => n + s.answered, 0), 'answer')} assessed`}
         bars={recent.map((r) => r.evidence.length)} barsLabel="Answers in each of your latest interviews" />
       <KpiTile index={1} label="Average score" icon={ChartColumn} badge={change === null ? undefined : `${change >= 0 ? '+' : ''}${change.toFixed(1)} latest`} badgeTone={change !== null && change < 0 ? 'down' : 'up'}
         value={average !== null ? <><CountUp value={average} decimals={1} /><small>/100</small></> : '—'} note={latest ? `Latest ${latest.overallScore.toFixed(1)} · ${labelFor(latest.performanceBand)}` : 'No assessment yet'}
@@ -93,7 +94,7 @@ export function Dashboard({ onStartNewInterview, onViewInterviewResults }: Props
           const done = s.state === 'COMPLETED' && s.overallScore !== null;
           const icon = done ? CircleCheck : s.state === 'TERMINATED_FOR_INTEGRITY' ? TriangleAlert : Clock;
           return <li key={s.sessionId}><span className="ws-feed-icon" data-tone={done ? 'done' : s.state === 'TERMINATED_FOR_INTEGRITY' ? 'alert' : 'open'}><Icon icon={icon} /></span>
-            <div><strong>{s.roleTitle}</strong><p>{done ? `Assessed ${s.overallScore!.toFixed(1)}/100 · ${s.answered} answers` : s.state === 'TERMINATED_FOR_INTEGRITY' ? 'Ended by the integrity policy' : s.state === 'READY' ? 'Planned, not started' : `${s.answered}/${s.totalQuestions} answers · unfinished`}</p></div>
+            <div><strong>{s.roleTitle}</strong><p>{done ? `Assessed ${s.overallScore!.toFixed(1)}/100 · ${countOf(s.answered, 'answer')}` : s.state === 'TERMINATED_FOR_INTEGRITY' ? 'Ended by the integrity policy' : s.state === 'READY' ? 'Planned, not started' : `${s.answered}/${s.totalQuestions} answers · unfinished`}</p></div>
             {done && <button type="button" className="ws-feed-link" aria-label={`Open the report for ${s.roleTitle}`} onClick={() => onViewInterviewResults(s.sessionId)}><Icon icon={ArrowRight} /></button>}</li>;
         })}</ol> : <p className="ws-feed-empty">Your interviews and reports will appear here.</p>}
         <div className="ws-orb-wrap"><button type="button" className="ws-orb" aria-label="Start a voice interview" onClick={() => onStartNewInterview()}><Icon icon={Mic} size="feature" /></button></div>
@@ -117,7 +118,7 @@ export function Dashboard({ onStartNewInterview, onViewInterviewResults }: Props
         <Improvements progress={progress} onPractise={() => onStartNewInterview()} />
       </div>}
       <section className="ws-panel ws-history" id="ws-history" aria-labelledby="ws-history-title">
-        <header className="ws-panel-head"><div><h2 id="ws-history-title">Interview history</h2><p>{history.length} sessions saved to this account.</p></div>
+        <header className="ws-panel-head"><div><h2 id="ws-history-title">Interview history</h2><p>{countOf(history.length, 'session')} saved to this account.</p></div>
           <div className="ws-pills" role="group" aria-label="Filter interview history">{['all', 'completed', 'unfinished'].map((item) => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{labelFor(item)}</button>)}</div></header>
         {visible.length ? <div className="history-list">{visible.map((s) => <article key={s.sessionId}><div className="history-mark"><Icon icon={FileText} size="standalone" /></div><div className="history-title"><h3>{s.roleTitle}</h3><p>{s.candidateName} · {s.answered}/{s.totalQuestions} answers</p></div><div className="history-score">{s.overallScore === null ? <Status>{s.state === 'TERMINATED_FOR_INTEGRITY' ? 'Integrity terminated' : s.state === 'READY' ? 'Planned' : 'Incomplete'}</Status> : <><strong>{s.overallScore.toFixed(1)}<small>/100</small></strong><Button variant="ghost" aria-label={`View assessment for ${s.roleTitle}`} onClick={() => onViewInterviewResults(s.sessionId)}>View <Icon icon={ArrowRight} /></Button></>}</div></article>)}</div>
           : <EmptyState title={history.length ? 'No interviews in this view.' : 'Your first practice is a fresh start.'} action={<Button variant="secondary" onClick={() => onStartNewInterview()}>Set up an interview</Button>}>{history.length ? 'Choose another filter, or begin a new interview.' : 'Upload your résumé to see the suggested career direction, or add a target role.'}</EmptyState>}
@@ -161,7 +162,7 @@ function ReportsList({ reports, onReport }: { reports: InterviewResultsResponse[
     {list.length ? <ol>{list.map((report) => <li key={report.sessionId}>
       <button type="button" className="ws-report-row" onClick={() => onReport(report.sessionId)} aria-label={`Open the report for ${report.roleTitle}, ${new Date(report.details.completedAt).toLocaleDateString()}: ${report.overallScore.toFixed(1)} out of 100`}>
         <span className="ws-report-score" style={{ '--sweep': `${report.overallScore * 3.6}deg` } as CSSProperties} aria-hidden="true"><b>{Math.round(report.overallScore)}</b></span>
-        <span className="ws-report-text" aria-hidden="true"><strong>{report.roleTitle}</strong><small>{new Date(report.details.completedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {labelFor(report.performanceBand)} · {report.evidence.length} answers</small></span>
+        <span className="ws-report-text" aria-hidden="true"><strong>{report.roleTitle}</strong><small>{new Date(report.details.completedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {labelFor(report.performanceBand)} · {countOf(report.evidence.length, 'answer')}</small></span>
         <Icon icon={ArrowRight} />
       </button>
     </li>)}</ol> : <p className="ws-empty">Reports appear here after each completed interview.</p>}

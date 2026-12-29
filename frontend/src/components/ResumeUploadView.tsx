@@ -9,6 +9,7 @@ import type { InterviewCreateResponse, InterviewPreferences, ResumeUploadRespons
 import { createInterview, getCurrentCandidate, getResume, getSetupOptions, uploadResume, uploadResumeFileWithProgress } from '../api';
 import { CheckDrawIcon, Icon, SearchIcon } from './icon/Icon';
 import { ArrowRight, Check, CloudUpload, FileText } from './icon/icons';
+import { countOf } from './countOf';
 import { Button, Card, ErrorNotice, Loading, Status, labelFor } from './ui';
 const SAMPLE_RESUMES = {
   senior_backend: `Alex Morgan
@@ -233,10 +234,10 @@ export function ResumeUploadView({ onInterviewPrepared, initialPreset }: ResumeU
         <ChoiceTiles name="difficulty" label="Difficulty preference" value={preferences.targetDifficulty === undefined ? '' : String(preferences.targetDifficulty)} onChange={(value) => update({ targetDifficulty: value ? Number(value) : undefined })}
           options={DIFFICULTY.map((d) => ({ value: d.value, title: d.title, detail: d.detail }))} />
       </ConfigGroup>
-      <ConfigGroup index="05" title="Interview length" hint={`${rounds * (preferences.questionsPerRound ?? 3)} questions in total, spoken aloud and answered by voice.`}>
+      <ConfigGroup index="05" title="Interview length" hint={`${countOf(rounds * (preferences.questionsPerRound ?? 3), 'question')} in total, spoken aloud and answered by voice.`}>
         <div className="su-length">
           <label className="field su-field">Rounds<select aria-label="Rounds" value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>{Array.from({ length: options?.interviewTypes.find((t) => t.id === preferences.interviewType)?.rounds ?? 4 }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i ? 'rounds' : 'round'}</option>)}</select></label>
-          <label className="field su-field">Questions per round<select aria-label="Questions per round" value={preferences.questionsPerRound} onChange={(e) => update({ questionsPerRound: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} key={n}>{n} questions</option>)}</select></label>
+          <label className="field su-field">Questions per round<select aria-label="Questions per round" value={preferences.questionsPerRound} onChange={(e) => update({ questionsPerRound: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} key={n}>{countOf(n, 'question')}</option>)}</select></label>
           <div className="su-length-grid" aria-hidden="true">{Array.from({ length: rounds }, (_, r) => <div key={r} className="su-length-row"><span>R{r + 1}</span>{Array.from({ length: preferences.questionsPerRound ?? 3 }, (_, q) => <i key={q} style={{ '--i': r * 6 + q } as CSSProperties} />)}</div>)}</div>
         </div>
       </ConfigGroup>
@@ -247,17 +248,17 @@ export function ResumeUploadView({ onInterviewPrepared, initialPreset }: ResumeU
       <div className="notice">{options?.providerName === 'deterministic' ? 'Demo mode uses deterministic evaluation. No AI API key is needed.' : `Configured evaluation provider: ${options?.providerName ?? 'loading'}.`}</div>
       <div className="actions spread"><Button variant="ghost" onClick={() => setStage(1)} disabled={!!busy}>Back to profile</Button><Button onClick={buildPlan} disabled={!!busy || !options}>Build my interview plan <Icon icon={ArrowRight} /></Button></div>
     </div>}
-    {stage === 3 && plan?.plan && <Card className="plan-card"><div className="section-heading"><div><p className="eyebrow">03 / READY WHEN YOU ARE</p><h2>Your interview, mapped out.</h2><p>{plan.plan.roleTitle} · {plan.plan.rounds.length} rounds · {plan.plan.totalQuestionBudget} questions</p></div><Status tone="success">Plan prepared</Status></div>
+    {stage === 3 && plan?.plan && <Card className="plan-card"><div className="section-heading"><div><p className="eyebrow">03 / READY WHEN YOU ARE</p><h2>Your interview, mapped out.</h2><p>{plan.plan.roleTitle} · {countOf(plan.plan.rounds.length, 'round')} · {countOf(plan.plan.totalQuestionBudget, 'question')}</p></div><Status tone="success">Plan prepared</Status></div>
       <section className="su-summary" aria-labelledby="su-summary-title"><h3 id="su-summary-title">Final configuration</h3><dl>
         <div><dt>Role</dt><dd>{plan.plan.roleTitle}</dd></div>
         <div><dt>Experience</dt><dd>{LEVELS[preferences.experienceLevel ?? ''] ?? 'From my résumé'}</dd></div>
         <div><dt>Category</dt><dd>{options?.interviewTypes.find((t) => t.id === preferences.interviewType)?.label ?? labelFor(preferences.interviewType ?? 'full')}</dd></div>
         <div><dt>Difficulty</dt><dd>{DIFFICULTY.find((d) => d.value === (preferences.targetDifficulty === undefined ? '' : String(preferences.targetDifficulty)))?.title}</dd></div>
-        <div><dt>Length</dt><dd>{plan.plan.rounds.length} {plan.plan.rounds.length === 1 ? 'round' : 'rounds'} · {plan.plan.totalQuestionBudget} questions</dd></div>
+        <div><dt>Length</dt><dd>{countOf(plan.plan.rounds.length, 'round')} · {countOf(plan.plan.totalQuestionBudget, 'question')}</dd></div>
         <div><dt>Voice</dt><dd>{voice === 'local' ? 'Local dictation' : 'Browser recognition'}</dd></div>
         <div><dt>Job description</dt><dd>{jd.trim() ? 'Provided' : 'Not provided'}</dd></div>
       </dl></section>
-      <div className="plan-rounds">{plan.plan.rounds.map((r) => <article key={r.roundNumber}><span className="round-number">0{r.roundNumber}</span><div><h3>{r.name.replace(/^Round \d+\s*[—–-]\s*/, '')}</h3><p>{r.description}</p><div className="chips">{r.targetSkills.map((s) => <span key={s}>{labelFor(s)}</span>)}</div><small>{r.questionBudget} questions · difficulty {r.difficultyRange.min * 2}–{r.difficultyRange.max * 2} / 10</small></div></article>)}</div><div className="notice">The plan sets the boundaries. Questions adapt to your answers and accumulated evidence. Questions are spoken aloud and your spoken answers are transcribed for assessment.</div><div className="actions spread"><Button variant="ghost" onClick={() => setStage(2)}>Edit preferences</Button><Button onClick={() => onInterviewPrepared(plan, { recognitionMode: voice })}>Enter interview room <Icon icon={ArrowRight} /></Button></div></Card>}
+      <div className="plan-rounds">{plan.plan.rounds.map((r) => <article key={r.roundNumber}><span className="round-number">0{r.roundNumber}</span><div><h3>{r.name.replace(/^Round \d+\s*[—–-]\s*/, '')}</h3><p>{r.description}</p><div className="chips">{r.targetSkills.map((s) => <span key={s}>{labelFor(s)}</span>)}</div><small>{countOf(r.questionBudget, 'question')} · difficulty {r.difficultyRange.min * 2}–{r.difficultyRange.max * 2} / 10</small></div></article>)}</div><div className="notice">The plan sets the boundaries. Questions adapt to your answers and accumulated evidence. Questions are spoken aloud and your spoken answers are transcribed for assessment.</div><div className="actions spread"><Button variant="ghost" onClick={() => setStage(2)}>Edit preferences</Button><Button onClick={() => onInterviewPrepared(plan, { recognitionMode: voice })}>Enter interview room <Icon icon={ArrowRight} /></Button></div></Card>}
     </motion.div>
   </section><SetupStage stage={stage} /></div></div>;
 }

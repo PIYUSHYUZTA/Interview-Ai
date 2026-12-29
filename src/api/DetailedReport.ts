@@ -4,6 +4,8 @@ import type { KnowledgeGap, RoadmapStep, Question } from '../core/types.js';
 import { SCORING_WEIGHTS } from '../core/score/ScoringEngine.js';
 import { referenceAnswer } from './ReferenceAnswers.js';
 
+/** A number with its noun: "1 response", "2 responses". */
+const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 const FindingSchema = z.object({ text: z.string(), questionIds: z.array(z.string()) });
 export const AnswerCoachingSchema = z.object({
   questionId: z.string(), demonstrated: z.array(z.object({ concept: z.string(), excerpt: z.string() })),
@@ -109,7 +111,7 @@ export function buildDetailedReport(sm: InterviewStateMachine, gaps: readonly Kn
     durationBasis: sm.completedAt ? 'Server elapsed time from session start through final evaluation.' : 'Legacy session: elapsed time through the final recorded answer; evaluation end time was not stored.',
     detectedRole: sm.config.detectedRole?.title ?? sm.config.role.title,
     roleDetectionBasis: sm.config.detectedRole?.rationale ?? 'Legacy session: original career detection was not stored; the interview target role is shown.',
-    summary: `Completed ${evaluated.length} evaluated answers across ${sm.maxRounds} planned rounds for ${sm.config.role.title}. Overall performance was ${overallScore.toFixed(1)}/100 using the established weighted rubric. ${strengths.length} responses showed strong evidence and ${weaknesses.length} responses need closer revision. Unassessed skills remain unverified.`,
+    summary: `Completed ${countOf(evaluated.length, 'evaluated answer')} across ${countOf(sm.maxRounds, 'planned round')} for ${sm.config.role.title}. Overall performance was ${overallScore.toFixed(1)}/100 using the established weighted rubric. ${countOf(strengths.length, 'response')} showed strong evidence and ${countOf(weaknesses.length, 'response')} ${weaknesses.length === 1 ? 'needs' : 'need'} closer revision. Unassessed skills remain unverified.`,
     strengths, weaknesses, nextSteps: learningPlan.map((step) => `Priority ${step.priority}: ${step.sequence[0]} ${step.targetOutcome}`),
     difficultyProgression: evaluated.map((entry) => ({ questionId: entry.question.id, round: entry.round, difficulty: entry.question.difficulty, skillId: entry.question.skillId })),
     scoringWeights: SCORING_WEIGHTS,

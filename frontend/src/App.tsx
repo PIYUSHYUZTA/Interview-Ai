@@ -39,8 +39,8 @@ function Screens() {
   const currentView = useRef(view);
   const announced = useRef<View | null>(null);
   useEffect(() => {
-    const titles: Record<View, string> = { landing: 'Interview AI', auth: 'Candidate account', dashboard: 'Your workspace', setup: 'Interview setup', room: 'Interview studio', results: 'Intelligence report' };
-    document.title = `${titles[view]} · Interview AI`;
+    const titles: Record<Exclude<View, 'landing'>, string> = { auth: 'Candidate account', dashboard: 'Your workspace', setup: 'Interview setup', room: 'Interview studio', results: 'Intelligence report' };
+    document.title = view === 'landing' ? 'Interview AI' : `${titles[view]} · Interview AI`;
     currentView.current = view;
     if (previousView.current !== view) navigated.current = true;
     previousView.current = view;

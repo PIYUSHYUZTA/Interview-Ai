@@ -23,6 +23,7 @@ describe('transcript-grounded detailed report', () => {
     const roadmap = new RoadmapPlanner().plan(gaps, role);
     const score = ScoringEngine.calculate(session.questionHistory.flatMap((entry) => entry.evaluation ? [entry.evaluation] : []));
     const report = buildDetailedReport(session, gaps, roadmap, score.overallScore * 10);
+    expect(report.summary).toContain('Completed 2 evaluated answers across 1 planned round for ');
     const first = report.answerCoaching[0];
     expect(first.clarity.map((issue) => issue.issue)).toContain('Your own contribution is not explicit in this answer.');
     expect(first.clarity.some((issue) => issue.issue.includes('things'))).toBe(true);
