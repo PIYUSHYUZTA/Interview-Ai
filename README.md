@@ -124,3 +124,4 @@ Some parts were made by others and keep their own licenses:
 | The interviewer's head, in `assets/avatar-source/` | [CC0](assets/avatar-source/NOTICE.md) |
 | A few interface components, in `frontend/src/components/vendor/` | MIT, with the texts in [frontend/vendor-sources/](frontend/vendor-sources) |
 | MediaPipe models, in `proctoring/models/` | [Apache 2.0](proctoring/models/LICENSE.txt) |
+| Test photos, in `proctoring/fixtures/` | CC0, CC BY and CC BY-SA, or from MediaPipe's test files. See the lists for the [phone photos](proctoring/fixtures/phones/README.md) and [the others](proctoring/fixtures/README.md) |
