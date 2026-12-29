@@ -1,0 +1,73 @@
+# Runs after every change on main and for every pull request.
+# To start it by hand: Actions > Tests > Run workflow
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# This check may read the code, but it can't change anything
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: All tests (Node.js ${{ matrix.node-version }})
+    # The interviewer's voice and the camera setup need Windows.
+    # Fixed version, so a server upgrade can't break this check by itself
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      # If one version fails, the other one still finishes
+      fail-fast: false
+      matrix:
+        # The oldest version that the README promises, and a current one
+        node-version: ['22.13', '24']
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install the server packages
+        run: npm ci
+
+      - name: Install the web packages
+        run: npm --prefix frontend ci
+
+      # Nine tests need the camera setup. -Dev adds pytest for the Python tests
+      - name: Set up the camera checks
+        run: |
+          python -m pip install uv
+          npm run setup:vision -- -Dev
+
+      - name: Run the tests
+        run: npm test
+
+      # The steps below also run if a test failed, so one run shows every problem
+      - name: Run the Python tests
+        if: ${{ !cancelled() }}
+        run: npm run test:vision
+
+      - name: Build the server
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+      - name: Build the web pages
+        if: ${{ !cancelled() }}
+        run: npm run build:frontend

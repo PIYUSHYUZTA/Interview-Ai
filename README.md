@@ -94,6 +94,8 @@ npm run setup:vision -- -Dev
 npm run test:vision
 ```
 
+After every change, GitHub runs all of these tests on a Windows computer, with Node 22.13 and 24.
+
 ## Your data
 
 Accounts, résumés, answers and reports are files in the `.data` folder of the project. Passwords are stored as hashes. The app never saves your voice or the camera pictures. If you choose "Browser recognition" for your answers, though, the company behind your browser may process the audio. To start over, stop the API and delete `.data`.
