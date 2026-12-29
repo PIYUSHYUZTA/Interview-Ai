@@ -13,7 +13,8 @@ decisions carry over unchanged:
 
 ## 0. The references
 
-Saved in `docs/references/` so every phase can be checked against them.
+The pictures belong to their makers, so [`docs/references/`](references/README.md) only says where to find them. The table
+shows the original file names.
 
 | # | File | Source | Page |
 |---|---|---|---|
