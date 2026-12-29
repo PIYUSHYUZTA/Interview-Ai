@@ -94,7 +94,7 @@ npm run setup:vision -- -Dev
 npm run test:vision
 ```
 
-After every change, GitHub runs all of these tests on a Windows computer, with Node 22.13 and 24.
+GitHub runs all of these tests for every pull request and after every change on `main`. It uses a Windows computer, with Node 22.13 and 24.
 
 ## Your data
 
