@@ -21,7 +21,7 @@
     "test:vision": "tsx scripts/test-vision.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "devDependencies": {
     "@types/node": "^26.3.0",
